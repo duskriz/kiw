@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>quiet hours</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-top:#12141c;
+    --wall:#1a1e28;
+    --floor:#0e1015;
+    --floor-edge:#07080b;
+    --wood:#3a2f28;
+    --wood-dark:#241d18;
+    --amber:#c9a876;
+    --teal:#5c4a7a;
+    --city-light:#7a6a99;
+    --cream:#cfd3d9;
+    --vinyl:#161616;
+    --vinyl-label:#4a3a5a;
+  }
+
+  *{box-sizing:border-box;}
+
+  body{
+    margin:0;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    background:radial-gradient(ellipse at 50% 20%, #1b1f29, #090a0d);
+    font-family:'VT323', monospace;
+    color:var(--cream);
+    padding:24px 12px 40px;
+    overflow-x:hidden;
+  }
+
+  h1{
+    font-family:'Press Start 2P', monospace;
+    font-size:13px;
+    letter-spacing:3px;
+    color:var(--amber);
+    text-align:center;
+    margin:0 0 4px;
+    opacity:0.9;
+  }
+
+  .sub{
+    font-size:16px;
+    color:var(--teal);
+    text-align:center;
+    margin:0 0 20px;
+    letter-spacing:1px;
+    opacity:0.8;
+  }
+
+  .stage-wrap{
+    width:min(92vw, 480px);
+    aspect-ratio:4/3;
+    position:relative;
+    border:5px solid #000;
+    border-radius:3px;
+    box-shadow:
+      0 0 0 2px #26221f,
+      0 20px 60px rgba(0,0,0,0.7);
+    overflow:hidden;
+    background:linear-gradient(180deg,var(--bg-top) 0%, var(--wall) 60%, var(--wall) 60%);
+  }
+
+  .floor{
+    position:absolute; left:0; right:0; bottom:0; height:24%;
+    background:var(--floor);
+    border-top:3px solid var(--floor-edge);
+  }
+  .floor::before{
+    content:'';
+    position:absolute; inset:0;
+    background-image:repeating-linear-gradient(90deg, rgba(0,0,0,0.25) 0 2px, transparent 2px 32px);
+  }
+
+  /* window with city skyline */
+  .window{
+    position:absolute; top:6%; left:6%;
+    width:38%; aspect-ratio:1/0.85;
+    background:linear-gradient(180deg,#1c2130,#2a2f40);
+    border:4px solid var(--wood-dark);
+    overflow:hidden;
+  }
+  .skyline{
+    position:absolute; bottom:0; left:0; right:0; height:65%;
+  }
+  .building{
+    position:absolute; bottom:0; background:#11141c;
+  }
+  .city-light{
+    position:absolute; width:3px; height:3px; background:var(--city-light);
+    opacity:0.85;
+    animation:flicker-light 3.6s ease-in-out infinite;
+  }
+  .moon{
+    position:absolute; top:10%; right:14%;
+    width:16%; aspect-ratio:1/1;
+    background:#dcd6c8;
+    border-radius:50%;
+    opacity:0.75;
+    box-shadow:0 0 12px rgba(220,214,200,0.45);
+    clip-path:polygon(100% 0, 100% 100%, 40% 100%, 60% 80%, 68% 50%, 60% 20%, 40% 0);
+  }
+
+  .mist{
+    position:absolute; height:6px; border-radius:50%;
+    background:rgba(140,120,170,0.18);
+    filter:blur(2px);
+    animation:drift 14s linear infinite;
+  }
+  .window::after{
+    content:'';
+    position:absolute; inset:0;
+    background:var(--wood-dark);
+    clip-path:polygon(0 0,0 4%,100% 4%,100% 0,0 0);
+  }
+  .sash-v{
+    position:absolute; top:0; bottom:0; left:50%; width:4px;
+    background:var(--wood-dark); margin-left:-2px;
+  }
+  .sash-h{
+    position:absolute; left:0; right:0; top:50%; height:4px;
+    background:var(--wood-dark); margin-top:-2px;
+  }
+
+  /* bookshelf silhouette on wall */
+  .shelf{
+    position:absolute; top:8%; right:6%;
+    width:20%; height:38%;
+  }
+  .book-row{
+    position:absolute; left:0; right:0; height:26%;
+    background:transparent;
+  }
+  .book{
+    position:absolute; bottom:0; width:14%; background:var(--wood-dark);
+  }
+
+  /* desk */
+  .desk{
+    position:absolute; bottom:24%; left:30%;
+    width:44%; height:8%;
+    background:var(--wood);
+    border-top:2px solid #55453a;
+  }
+  .desk-leg{
+    position:absolute; bottom:0; width:5%; height:14%;
+    background:var(--wood-dark);
+  }
+
+  /* laptop */
+  .laptop{
+    position:absolute; bottom:32%; left:32%;
+    width:14%; height:9%;
+  }
+  .laptop-base{
+    position:absolute; bottom:0; left:0; right:0; height:30%;
+    background:#2a2a2e;
+  }
+  .laptop-screen{
+    position:absolute; bottom:28%; left:8%; right:8%; height:72%;
+    background:linear-gradient(180deg,#5a8ca0,#2f4a58);
+    transform:perspective(200px) rotateX(8deg);
+    transform-origin:bottom;
+    box-shadow:0 0 10px rgba(90,140,160,0.4);
+  }
+
+  /* coffee mug with steam */
+  .mug{
+    position:absolute; bottom:32.5%; left:49%;
+    width:6%; height:6%;
+    background:var(--cream);
+    border-radius:0 0 40% 40%;
+  }
+  .mug::after{
+    content:'';
+    position:absolute; right:-40%; top:20%; width:40%; height:40%;
+    border:2px solid var(--cream);
+    border-left:none;
+    border-radius:0 50% 50% 0;
+  }
+  .steam{
+    position:absolute; width:2px; height:10px; background:rgba(207,211,217,0.5);
+    border-radius:2px;
+    animation:rise-steam 2.6s ease-in infinite;
+  }
+
+  /* vinyl player (tap target) */
+  .player{
+    position:absolute; bottom:24.5%; left:56%;
+    width:20%; aspect-ratio:1/0.7;
+    background:var(--wood-dark);
+    cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .vinyl{
+    position:absolute; top:10%; left:20%; width:60%; aspect-ratio:1/1;
+    background:repeating-radial-gradient(circle, var(--vinyl) 0 3px, #222 3px 5px);
+    border-radius:50%;
+    animation:spin 4s linear infinite;
+  }
+  .vinyl::after{
+    content:'';
+    position:absolute; top:38%; left:38%; width:24%; height:24%;
+    background:var(--vinyl-label);
+    border-radius:50%;
+  }
+  .tonearm{
+    position:absolute; top:-6%; right:6%; width:3px; height:60%;
+    background:var(--teal);
+    transform-origin:top;
+    transform:rotate(18deg);
+  }
+
+  /* plant, low key small */
+  .plant{
+    position:absolute; bottom:24%; left:8%;
+    width:10%; aspect-ratio:0.8/1;
+    animation:sway 5s ease-in-out infinite;
+    transform-origin:bottom center;
+  }
+  .pot{
+    position:absolute; bottom:0; left:15%; width:70%; height:35%;
+    background:var(--wood-dark);
+  }
+  .leaf{
+    position:absolute; width:60%; height:60%;
+    background:#4d5a4a;
+    border-radius:0 70% 0 70%;
+  }
+  .leaf.l1{ bottom:28%; left:6%; transform:rotate(-12deg); }
+  .leaf.l2{ bottom:28%; right:6%; transform:rotate(12deg) scaleX(-1); background:#3d4a3a; }
+
+  /* headphones hanging on desk edge */
+  .headphones{
+    position:absolute; bottom:24%; left:44%;
+    width:5%; height:6%;
+  }
+  .headphones::before{
+    content:'';
+    position:absolute; top:0; left:0; right:0; height:60%;
+    border:2px solid var(--teal);
+    border-bottom:none;
+    border-radius:50% 50% 0 0;
+  }
+  .headphones::after{
+    content:'';
+    position:absolute; bottom:0; left:-15%; width:130%; height:35%;
+    background:transparent;
+  }
+
+  @keyframes spin{ from{ transform:rotate(0deg);} to{ transform:rotate(360deg);} }
+  @keyframes sway{ 0%,100%{ transform:rotate(-2deg);} 50%{ transform:rotate(2deg);} }
+  @keyframes flicker-light{ 0%,100%{ opacity:0.4;} 50%{ opacity:1;} }
+  @keyframes rise-steam{
+    0%{ transform:translateY(0) scaleX(1); opacity:0.6; }
+    100%{ transform:translateY(-18px) scaleX(1.6); opacity:0; }
+  }
+  @keyframes drift{
+    0%{ transform:translateX(-20%); opacity:0; }
+    15%{ opacity:1; }
+    85%{ opacity:1; }
+    100%{ transform:translateX(120%); opacity:0; }
+  }
+
+  .quote-box{
+    margin-top:26px;
+    width:min(92vw, 480px);
+    min-height:90px;
+    background:#0e1015;
+    border:2px solid #26222080;
+    border-left:4px solid var(--teal);
+    padding:16px 20px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+  }
+  .quote-text{
+    font-size:21px;
+    line-height:1.55;
+    color:var(--cream);
+    min-height:2.4em;
+  }
+  .quote-text .cursor{
+    display:inline-block;
+    width:9px; height:1.1em;
+    background:var(--amber);
+    margin-left:2px;
+    vertical-align:text-bottom;
+    animation:blink 1s steps(1) infinite;
+  }
+  @keyframes blink{ 50%{ opacity:0; } }
+
+  .footer-hint{
+    margin-top:14px;
+    font-size:14px;
+    color:var(--teal);
+    text-align:center;
+    opacity:0.85;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation:none !important; }
+  }
+</style>
+</head>
+<body>
+
+<h1>QUIET HOURS</h1>
+<p class="sub">alhamdulillah, in silence.</p>
+
+<div class="stage-wrap" id="stage">
+  <div class="window">
+    <div class="moon"></div>
+    <div class="skyline" id="skyline"></div>
+    <div class="sash-v"></div>
+    <div class="sash-h"></div>
+  </div>
+
+  <div class="shelf" id="shelf"></div>
+
+  <div class="floor"></div>
+
+  <div class="desk"></div>
+  <div class="desk-leg" style="left:32%;"></div>
+  <div class="desk-leg" style="right:24%;"></div>
+
+  <div class="plant">
+    <div class="pot"></div>
+    <div class="leaf l1"></div>
+    <div class="leaf l2"></div>
+  </div>
+
+  <div class="laptop">
+    <div class="laptop-screen"></div>
+    <div class="laptop-base"></div>
+  </div>
+
+  <div class="mug" id="mug"></div>
+
+  <div class="headphones"></div>
+
+  <div class="player" id="player" tabindex="0" role="button" aria-label="Ganti kutipan">
+    <div class="tonearm"></div>
+    <div class="vinyl"></div>
+  </div>
+</div>
+
+<div class="quote-box">
+  <div class="quote-text" id="quoteText"><span id="quoteWords"></span><span class="cursor"></span></div>
+</div>
+
+<p class="footer-hint">tap the record to change the words</p>
+
+<script>
+  const stage = document.getElementById('stage');
+
+  // skyline buildings + lampu kota
+  const skyline = document.getElementById('skyline');
+  let x = 0;
+  while (x < 100){
+    const w = 8 + Math.random()*10;
+    const h = 30 + Math.random()*60;
+    const b = document.createElement('div');
+    b.className = 'building';
+    b.style.left = x + '%';
+    b.style.width = w + '%';
+    b.style.height = h + '%';
+    skyline.appendChild(b);
+
+    const lights = Math.floor(h/18);
+    for (let i=0;i<lights;i++){
+      if (Math.random() > 0.4){
+        const l = document.createElement('div');
+        l.className = 'city-light';
+        l.style.left = (x + w*0.3 + Math.random()*w*0.4) + '%';
+        l.style.bottom = (i*16 + 6) + '%';
+        l.style.animationDelay = (Math.random()*3) + 's';
+        skyline.appendChild(l);
+      }
+    }
+    x += w + 2;
+  }
+
+  // buku di rak
+  const shelf = document.getElementById('shelf');
+  for (let i=0;i<6;i++){
+    const bk = document.createElement('div');
+    bk.className = 'book';
+    bk.style.left = (i*16) + '%';
+    bk.style.height = (50 + Math.random()*40) + '%';
+    bk.style.bottom = '0';
+    shelf.appendChild(bk);
+  }
+
+  // kabut misterius
+  for (let i=0;i<5;i++){
+    const m = document.createElement('div');
+    m.className = 'mist';
+    m.style.width = (30 + Math.random()*40) + '%';
+    m.style.top = (60 + Math.random()*30) + '%';
+    m.style.left = '-20%';
+    m.style.animationDelay = (Math.random()*14) + 's';
+    m.style.animationDuration = (12 + Math.random()*8) + 's';
+    stage.appendChild(m);
+  }
+
+  // uap kopi
+  const mug = document.getElementById('mug');
+  for (let i=0;i<2;i++){
+    const s = document.createElement('div');
+    s.className = 'steam';
+    s.style.left = (30 + i*30) + '%';
+    s.style.top = '-6px';
+    s.style.animationDelay = (i*1.2) + 's';
+    mug.appendChild(s);
+  }
+
+  const quotes = [
+    "Alhamdulillah for the breath you didn't earn.",
+    "Some blessings arrive quiet. Notice them anyway.",
+    "Gratitude is a prayer that needs no sound.",
+    "Every calm night is a mercy in disguise.",
+    "Say alhamdulillah before you say anything else.",
+    "The ones who thank Him quietly, thank Him fully.",
+    "Not every gift comes wrapped in noise.",
+    "A grateful heart sleeps easier than a restless one.",
+    "Peace is proof that you're being watched over.",
+    "Shukr in the dark still reaches the light."
+  ];
+
+  const el = document.getElementById('quoteWords');
+  let idx = -1;
+  let typing = false;
+
+  function typeQuote(text){
+    typing = true;
+    el.textContent = '';
+    let i = 0;
+    const speed = 30;
+    (function step(){
+      if (i <= text.length){
+        el.textContent = text.slice(0, i);
+        i++;
+        setTimeout(step, speed);
+      } else {
+        typing = false;
+      }
+    })();
+  }
+
+  function nextQuote(){
+    if (typing) return;
+    idx = (idx + 1) % quotes.length;
+    typeQuote(quotes[idx]);
+  }
+
+  nextQuote();
+  setInterval(nextQuote, 6500);
+
+  const player = document.getElementById('player');
+  const manualNext = () => nextQuote();
+  player.addEventListener('click', manualNext);
+  player.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); manualNext(); }
+  });
+</script>
+
+</body>
+</html>
